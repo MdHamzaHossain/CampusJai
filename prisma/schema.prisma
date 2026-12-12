@@ -1,0 +1,178 @@
+// CampusJai database schema (final, Increments 1 to 3 + exam tracker)
+// Database: SQLite. Owner: database team.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A university. Students are matched to it by their email domain.
+model University {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  shortName   String
+  emailDomain String   @unique // e.g. "ndub.edu.bd"
+  address     String
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime @default(now())
+
+  students  User[]
+  events    Event[]
+  examDates ExamDate[]
+}
+
+// A student (or an admin with an @campusjai.org email)
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  studentId    String
+  department   String
+  role         String   @default("student") // "student" or "admin"
+  universityId Int?
+  createdAt    DateTime @default(now())
+
+  university    University?         @relation(fields: [universityId], references: [id])
+  events        Event[]             @relation("EventCreator")
+  subscriptions EventSubscription[]
+  organizing    EventOrganizer[]
+  examDates     ExamDate[]
+  reports       Report[]
+  notifications Notification[]
+  teamsLed      Team[]              @relation("TeamLeader")
+  teamMembers   TeamMember[]
+}
+
+// An event. One day unless endDate is set.
+model Event {
+  id                   Int       @id @default(autoincrement())
+  title                String
+  description          String
+  location             String
+  startDate            DateTime
+  endDate              DateTime?
+  registrationDeadline DateTime?
+  maxTeamSize          Int? // null = no teams for this event
+  createdById          Int
+  universityId         Int
+  createdAt            DateTime  @default(now())
+
+  creator       User                @relation("EventCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  university    University          @relation(fields: [universityId], references: [id])
+  tags          EventTag[]
+  subscriptions EventSubscription[]
+  organizers    EventOrganizer[]
+  teams         Team[]
+}
+
+// Tags are created by users ("hackathon", "ai", ...)
+model Tag {
+  id     Int        @id @default(autoincrement())
+  name   String     @unique
+  events EventTag[]
+}
+
+// Event N : N Tag
+model EventTag {
+  eventId Int
+  tagId   Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, tagId])
+}
+
+// User N : N Event - "I am attending this event"
+model EventSubscription {
+  userId   Int
+  eventId  Int
+  joinedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+}
+
+// Extra organizers added by the event creator (by email)
+model EventOrganizer {
+  eventId Int
+  userId  Int
+  addedAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+}
+
+// A midterm or final exam day for a university (or one department)
+model ExamDate {
+  id           Int      @id @default(autoincrement())
+  universityId Int
+  department   String? // null = the whole university
+  date         String // "YYYY-MM-DD"
+  type         String // "MIDTERM" or "FINAL"
+  addedById    Int
+  createdAt    DateTime @default(now())
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  addedBy    User       @relation(fields: [addedById], references: [id], onDelete: Cascade)
+}
+
+// A report sent to the admins (fake event, wrong exam date)
+model Report {
+  id         Int      @id @default(autoincrement())
+  reporterId Int
+  targetType String // "EVENT" or "EXAM_DATE"
+  targetId   Int
+  reason     String
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+}
+
+// In-app notification
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String // EVENT_UPDATED, EVENT_CANCELLED, REMINDER, NEW_ATTENDEE, TEAM_JOINED, ORGANIZER_ADDED
+  message   String
+  eventId   Int?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// A team for an event that allows teams
+model Team {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  name      String
+  leaderId  Int
+  createdAt DateTime @default(now())
+
+  event   Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  leader  User         @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  members TeamMember[]
+}
+
+model TeamMember {
+  teamId   Int
+  userId   Int
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+}

@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# secrets and local settings (.env.example is the safe template and is kept)
+.env
+.env.*
+!.env.example
+
+# SQLite database files (including the temporary files SQLite makes next to them)
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+
+# build output and test coverage
+client/dist/
+dist/
+coverage/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

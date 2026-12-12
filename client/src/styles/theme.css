@@ -1,0 +1,329 @@
+/* ============================================================
+   CampusJai theme: colours, fonts, glass panels, buttons, inputs
+   Light theme is the default. [data-theme="dark"] switches it.
+   ============================================================ */
+
+:root {
+  --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+
+  --brand: #0e7c5a;          /* green */
+  --brand-strong: #0a5f45;
+  --brand-soft: rgba(14, 124, 90, 0.12);
+  --accent: #f59e0b;         /* marigold */
+  --exam: #e11d48;           /* exam days */
+  --exam-soft: rgba(225, 29, 72, 0.1);
+  --holiday: #b45309;
+
+  --bg: #f4f1ea;
+  --bg-blob-1: rgba(14, 124, 90, 0.28);
+  --bg-blob-2: rgba(245, 158, 11, 0.3);
+  --bg-blob-3: rgba(225, 29, 72, 0.16);
+
+  --text: #16211d;
+  --text-soft: #50605a;
+  --text-faint: #8a958f;
+
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --line: rgba(22, 33, 29, 0.1);
+  --shadow: 0 10px 40px rgba(22, 33, 29, 0.1);
+  --weekend: rgba(22, 33, 29, 0.035);
+
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+[data-theme="dark"] {
+  --brand: #34d399;
+  --brand-strong: #6ee7b7;
+  --brand-soft: rgba(52, 211, 153, 0.14);
+  --accent: #fbbf24;
+  --exam: #fb7185;
+  --exam-soft: rgba(251, 113, 133, 0.14);
+  --holiday: #fcd34d;
+
+  --bg: #0d1513;
+  --bg-blob-1: rgba(16, 185, 129, 0.22);
+  --bg-blob-2: rgba(245, 158, 11, 0.16);
+  --bg-blob-3: rgba(244, 63, 94, 0.14);
+
+  --text: #e8f0ec;
+  --text-soft: #a7b6b0;
+  --text-faint: #6c7c76;
+
+  --glass: rgba(22, 32, 29, 0.6);
+  --glass-strong: rgba(26, 38, 34, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.08);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  --weekend: rgba(255, 255, 255, 0.025);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 600; }
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- animated festive background ---------- */
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: float 22s ease-in-out infinite alternate;
+}
+
+.background span:nth-child(1) { width: 520px; height: 520px; top: -160px; left: -120px; background: var(--bg-blob-1); }
+.background span:nth-child(2) { width: 460px; height: 460px; top: 30%; right: -140px; background: var(--bg-blob-2); animation-delay: -7s; }
+.background span:nth-child(3) { width: 380px; height: 380px; bottom: -140px; left: 30%; background: var(--bg-blob-3); animation-delay: -14s; }
+
+/* tiny confetti dots */
+.background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+
+@keyframes float {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, 40px) scale(1.12); }
+}
+
+/* ---------- glass panels ---------- */
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: 22px;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn:hover { text-decoration: none; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 6px 18px var(--brand-soft);
+}
+[data-theme="dark"] .btn-primary { color: #06261c; }
+.btn-primary:hover { background: var(--brand-strong); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+}
+.btn-ghost:hover { background: var(--brand-soft); }
+
+.btn-danger {
+  background: transparent;
+  color: var(--exam);
+  border-color: var(--exam);
+}
+.btn-danger:hover { background: var(--exam-soft); }
+
+.btn-small { padding: 6px 12px; font-size: 13px; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--glass-strong);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.icon-btn:hover { background: var(--brand-soft); }
+.icon-btn:active { transform: scale(0.94); }
+
+/* ---------- form fields ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field label,
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.input,
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--glass-strong);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field textarea { min-height: 110px; resize: vertical; }
+
+.input:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.error-box,
+.success-box {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  margin: 10px 0;
+}
+.error-box { background: var(--exam-soft); color: var(--exam); }
+.success-box { background: var(--brand-soft); color: var(--brand); }
+
+/* ---------- chips / pills ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--glass-strong);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+.chip:hover { border-color: var(--brand); }
+.chip.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+[data-theme="dark"] .chip.on { color: #06261c; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.muted { color: var(--text-soft); }
+.faint { color: var(--text-faint); }
+
+@media (max-width: 720px) {
+  .row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
