@@ -22,6 +22,13 @@ describe("filterEvents", () => {
       title: "Football Cup", description: "Sports day", tags: ["sports"],
       startDate: daysFromNow(20),
     }));
+    const pat = await makeStudent(
+      { name: "Pat Doe", email: "pat.doe@cuet.ac.bd" }, "cuet"
+    );
+    await createEvent(sampleEvent(pat.id, {
+      title: "Chattogram Fest", description: "Port city fest", tags: ["culture"],
+      startDate: daysFromNow(10),
+    }));
     await createEvent(sampleEvent(jane.id, {
       title: "Robotics Workshop", description: "Line follower robots", tags: ["ai", "workshop"],
       startDate: daysFromNow(40), endDate: daysFromNow(42),
@@ -35,8 +42,41 @@ describe("filterEvents", () => {
   test("no filters returns every event, soonest first", async () => {
     const events = await filterEvents({});
 
-    expect(events.length).toBe(3);
+    expect(events.length).toBe(4);
     expect(events[0].title).toBe("AI Hackathon");
+  });
+
+  test("cities: events of universities in that city only", async () => {
+    const events = await filterEvents({ cities: ["Chattogram"] });
+
+    expect(events.map((e) => e.title)).toEqual(["Chattogram Fest"]);
+  });
+
+  test("several cities match any of them", async () => {
+    const events = await filterEvents({ cities: ["Chattogram", "Dhaka"] });
+
+    expect(events.length).toBe(4);
+  });
+
+  test("city matching ignores letter case and spaces", async () => {
+    const events = await filterEvents({ cities: ["  chattogram "] });
+
+    expect(events.length).toBe(1);
+  });
+
+  test("a city with no universities gives no events (not all of them)", async () => {
+    expect((await filterEvents({ cities: ["Sylhet"] })).length).toBe(0);
+  });
+
+  test("empty or blank cities mean no city filter", async () => {
+    expect((await filterEvents({ cities: [] })).length).toBe(4);
+    expect((await filterEvents({ cities: ["", "  "] })).length).toBe(4);
+  });
+
+  test("city and university filters are combined", async () => {
+    const events = await filterEvents({ cities: ["Dhaka"], universityIds: [ndubId] });
+
+    expect(events.length).toBe(2);
   });
 
   test("search looks in title and description, ignoring case", async () => {

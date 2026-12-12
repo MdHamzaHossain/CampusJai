@@ -1,6 +1,6 @@
 // Give an event a new set of tags.
 // Tags that do not exist yet are created. Old tags of the event are removed.
-const normalizeTag = require("./normalizeTag");
+const checkTags = require("./checkTags");
 const {
   findTagByName,
   insertTag,
@@ -9,12 +9,8 @@ const {
 } = require("../queries/tagQueries");
 
 async function setEventTags(eventId, tagNames) {
-  // clean every name, drop empty ones, drop duplicates
-  const names = [];
-  for (const raw of tagNames || []) {
-    const name = normalizeTag(raw);
-    if (name !== "" && !names.includes(name)) names.push(name);
-  }
+  // clean every name, drop empty ones and duplicates, check the limits
+  const names = checkTags(tagNames);
 
   await deleteTagsOfEvent(eventId);
 

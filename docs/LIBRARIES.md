@@ -11,6 +11,7 @@ Everything here is free and open source. No paid service or API key is needed.
 | **prisma** (dev) | Creates the database from `schema.prisma`, runs migrations, Prisma Studio. |
 | **bcryptjs** | Hashing passwords so the real password is never stored. |
 | **jest** (dev) | Running the tests in `tests/`. |
+| **supertest** (dev) | Calling the real Express app in route tests (`tests/routes/`) without opening a port. |
 | **nodemon** (dev) | Restarts the API when a file changes (`npm run server`). |
 | **concurrently** (dev) | Runs the API and the website with one command (`npm run dev`). |
 

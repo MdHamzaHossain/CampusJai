@@ -39,6 +39,7 @@ export default function MapPicker({ onPick }) {
   const [pin, setPin] = useState(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const [searchNote, setSearchNote] = useState("");
   const [flyTarget, setFlyTarget] = useState(null);
 
   async function pick(lat, lng, knownAddress) {
@@ -47,16 +48,29 @@ export default function MapPicker({ onPick }) {
     onPick({ latitude: lat, longitude: lng, address: address });
   }
 
-  async function search(e) {
-    e.preventDefault();
+  async function search() {
     if (!query.trim()) return;
+    setResults([]);
+    setSearchNote("Searching...");
     try {
       const res = await fetch(
-        `${NOMINATIM}/search?format=jsonv2&countrycodes=bd&limit=5&q=${encodeURIComponent(query)}`
+        `${NOMINATIM}/search?format=jsonv2&countrycodes=bd&limit=5&q=${encodeURIComponent(query.trim())}`
       );
-      setResults(await res.json());
+      if (!res.ok) throw new Error("search failed");
+      const found = await res.json();
+      setResults(found);
+      setSearchNote(found.length ? "" : "No places found. Try the area or road name, or click the map.");
     } catch {
-      setResults([]);
+      setSearchNote("Search is not available right now. Click the map to drop a pin instead.");
+    }
+  }
+
+  // This picker sits inside other forms (e.g. "add a university"), and a form
+  // can't contain another form: so Enter is handled here instead of submitting.
+  function handleKey(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      search();
     }
   }
 
@@ -64,21 +78,28 @@ export default function MapPicker({ onPick }) {
     const lat = Number(result.lat);
     const lng = Number(result.lon);
     setResults([]);
+    setSearchNote("");
     setFlyTarget([lat, lng]);
     pick(lat, lng, result.display_name);
   }
 
   return (
     <div>
-      <form className="search-box" onSubmit={search} style={{ marginBottom: 8 }}>
-        <LuSearch />
-        <input
-          className="input"
-          placeholder="Search for your campus, then press Enter"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </form>
+      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+        <div className="search-box" style={{ flex: 1 }}>
+          <LuSearch />
+          <input
+            className="input"
+            placeholder="Search for your campus, then press Enter"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKey}
+            aria-label="Search for a place"
+          />
+        </div>
+        <button type="button" className="btn btn-ghost btn-small" onClick={search}>Search</button>
+      </div>
+      {searchNote && <p className="hint" role="status" style={{ marginTop: 0 }}>{searchNote}</p>}
       {results.length > 0 && (
         <div className="suggestions" style={{ marginBottom: 8 }}>
           {results.map((r) => (

@@ -17,6 +17,7 @@ model University {
   shortName   String
   emailDomain String   @unique // e.g. "ndub.edu.bd"
   address     String
+  city        String   @default("") // e.g. "Dhaka"; events inherit it for the city filter
   latitude    Float?
   longitude   Float?
   createdAt   DateTime @default(now())
@@ -26,7 +27,7 @@ model University {
   examDates ExamDate[]
 }
 
-// A student (or an admin with an @campusjai.org email)
+// A student, or an admin (admins are made by the seed or npm run admin:create)
 model User {
   id           Int      @id @default(autoincrement())
   name         String
@@ -38,15 +39,30 @@ model User {
   universityId Int?
   createdAt    DateTime @default(now())
 
-  university    University?         @relation(fields: [universityId], references: [id])
-  events        Event[]             @relation("EventCreator")
-  subscriptions EventSubscription[]
-  organizing    EventOrganizer[]
-  examDates     ExamDate[]
-  reports       Report[]
-  notifications Notification[]
-  teamsLed      Team[]              @relation("TeamLeader")
-  teamMembers   TeamMember[]
+  // Email verification: null until the user opens the link sent to their email
+  emailVerifiedAt      DateTime?
+  // SHA-256 of the link's token (the token itself is never stored), and when it expires
+  verifyTokenHash      String?   @unique
+  verifyTokenExpiresAt DateTime?
+  // A university the user asked to add (JSON); it is created only when they verify
+  pendingUniversity    String?
+
+  // Set by an admin after reports: a suspended user cannot log in, and their events are hidden
+  suspendedAt DateTime?
+
+  university        University?         @relation(fields: [universityId], references: [id])
+  events            Event[]             @relation("EventCreator")
+  subscriptions     EventSubscription[]
+  organizing        EventOrganizer[]
+  examDates         ExamDate[]
+  reports           Report[]
+  notifications     Notification[]
+  teamsLed          Team[]              @relation("TeamLeader")
+  teamMembers       TeamMember[]
+  reportsClosed     Report[]            @relation("ReportResolver")
+  adminActions      AdminAction[]
+  questionsAsked    EventQuestion[]     @relation("QuestionAsker")
+  questionsAnswered EventQuestion[]     @relation("QuestionAnswerer")
 }
 
 // An event. One day unless endDate is set.
@@ -62,6 +78,8 @@ model Event {
   createdById          Int
   universityId         Int
   createdAt            DateTime  @default(now())
+  // Set by an admin after reports: the event disappears from every list and page
+  hiddenAt             DateTime?
 
   creator       User                @relation("EventCreator", fields: [createdById], references: [id], onDelete: Cascade)
   university    University          @relation(fields: [universityId], references: [id])
@@ -69,6 +87,7 @@ model Event {
   subscriptions EventSubscription[]
   organizers    EventOrganizer[]
   teams         Team[]
+  questions     EventQuestion[]
 }
 
 // Tags are created by users ("hackathon", "ai", ...)
@@ -129,22 +148,28 @@ model ExamDate {
 
 // A report sent to the admins (fake event, wrong exam date)
 model Report {
-  id         Int      @id @default(autoincrement())
-  reporterId Int
-  targetType String // "EVENT" or "EXAM_DATE"
-  targetId   Int
-  reason     String
-  status     String   @default("OPEN")
-  createdAt  DateTime @default(now())
+  id           Int       @id @default(autoincrement())
+  reporterId   Int
+  targetType   String // "EVENT" or "EXAM_DATE"
+  targetId     Int
+  reason       String
+  status       String    @default("OPEN") // "OPEN" or "CLOSED"
+  // filled in when an admin closes the report
+  resolution   String? // "DISMISSED", "HIDDEN" (event hidden / exam date removed) or "SUSPENDED"
+  resolvedById Int?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
 
-  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter   User  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy User? @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 }
 
 // In-app notification
 model Notification {
   id        Int      @id @default(autoincrement())
   userId    Int
-  type      String // EVENT_UPDATED, EVENT_CANCELLED, REMINDER, NEW_ATTENDEE, TEAM_JOINED, ORGANIZER_ADDED
+  type      String // EVENT_UPDATED, EVENT_CANCELLED, EVENT_HIDDEN, EVENT_RESTORED, REMINDER, NEW_ATTENDEE, TEAM_JOINED,
+  // ORGANIZER_ADDED, REPORT_CLOSED, ACCOUNT_RESTORED, NEW_QUESTION, QUESTION_ANSWERED
   message   String
   eventId   Int?
   read      Boolean  @default(false)
@@ -175,4 +200,36 @@ model TeamMember {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([teamId, userId])
+}
+
+// What an admin did and when (dismiss a report, hide an event, suspend a user)
+model AdminAction {
+  id         Int      @id @default(autoincrement())
+  adminId    Int
+  action     String // "DISMISS", "HIDE", "SUSPEND", "UNHIDE" or "UNSUSPEND"
+  targetType String // "EVENT", "EXAM_DATE" (what was reported) or "USER" (unsuspend)
+  targetId   Int
+  note       String?
+  createdAt  DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+// A question a student asks the organizers of an event. Private: only the asker and the
+// organizers see it. Once answered, an organizer may add it to the event's FAQ, which
+// everyone sees without the asker's name.
+model EventQuestion {
+  id           Int       @id @default(autoincrement())
+  eventId      Int
+  askedById    Int? // empty if the asker deleted their account (the FAQ entry stays)
+  question     String
+  answer       String?
+  answeredById Int?
+  answeredAt   DateTime?
+  inFaq        Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+
+  event      Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  askedBy    User? @relation("QuestionAsker", fields: [askedById], references: [id], onDelete: SetNull)
+  answeredBy User? @relation("QuestionAnswerer", fields: [answeredById], references: [id], onDelete: SetNull)
 }

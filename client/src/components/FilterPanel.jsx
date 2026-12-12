@@ -1,12 +1,12 @@
 // The filters on the left of the calendar pages.
-// filters = { search, tags: [], tagMode: "any" | "all", universityIds: [] }
+// filters = { search, tags: [], tagMode: "any" | "all", universityIds: [], cities: [] }
 import { LuSearch } from "react-icons/lu";
 import ChipSelect from "./ChipSelect.jsx";
 import Segmented from "./Segmented.jsx";
 import { useFetch } from "../lib/useFetch.js";
 import { universityColor } from "../lib/colors.js";
 
-export const EMPTY_FILTERS = { search: "", tags: [], tagMode: "any", universityIds: [] };
+export const EMPTY_FILTERS = { search: "", tags: [], tagMode: "any", universityIds: [], cities: [] };
 
 export default function FilterPanel({ filters, onChange, children }) {
   const { data: tags } = useFetch("/tags");
@@ -16,8 +16,11 @@ export default function FilterPanel({ filters, onChange, children }) {
     onChange({ ...filters, [field]: value });
   }
 
+  // the cities that have a university (older universities may have none)
+  const cities = [...new Set((universities || []).map((u) => u.city).filter(Boolean))].sort();
+
   const active =
-    filters.search !== "" || filters.tags.length > 0 || filters.universityIds.length > 0;
+    filters.search !== "" || filters.tags.length > 0 || filters.universityIds.length > 0 || filters.cities.length > 0;
 
   return (
     <aside className="glass panel sticky">
@@ -40,6 +43,19 @@ export default function FilterPanel({ filters, onChange, children }) {
           />
         </div>
       </div>
+
+      {cities.length > 1 && (
+        <div className="filter-section">
+          <div className="filter-head">
+            <span className="label">City</span>
+          </div>
+          <ChipSelect
+            items={cities.map((c) => ({ value: c, label: c }))}
+            selected={filters.cities}
+            onChange={(names) => set("cities", names)}
+          />
+        </div>
+      )}
 
       <div className="filter-section">
         <div className="filter-head">

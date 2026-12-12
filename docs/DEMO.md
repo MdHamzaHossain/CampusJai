@@ -1,6 +1,7 @@
 # Demo Script
 
 About 10 minutes. The demo data is dated relative to **today**, so it works on any day you run it.
+The demo accounts are already email-verified.
 
 Before the demo:
 
@@ -24,7 +25,13 @@ Every password is `password123`.
 4. Show the form: name, short name, address, and the **map**. Search an address or click on the map
    to drop a pin. (Close the form; you don't need to finish.)
 
-Point to make: students are tied to a real university, which is what the exam calendar and analytics depend on.
+5. Optional, to show email verification: finish registering with `test@buet.ac.bd`. A banner says
+   to verify your email, and posting, attending and reporting are blocked. Look in the terminal
+   running `npm run dev`: the email with the link is printed there. Open the link while logged in.
+   The banner goes away and everything unlocks.
+
+Point to make: students are tied to a real university, and must prove they own the email, which is
+what the exam calendar and analytics depend on.
 
 ## 2. The calendar (2 min)
 
@@ -38,6 +45,7 @@ Log in as **john.doe@ndub.edu.bd**.
    have exams that day, right on top of the Khulna Climate Hackathon. This is the problem the
    exam tracker solves.
 4. **Filters** on the left:
+   - Click the city **Khulna**: only events of universities in Khulna. Clear it.
    - Click **BUET** and **BRACU**: only their events.
    - Clear them. Click tags **ai** and **hackathon** with **Any**: events with either tag.
      Switch to **All**: only events with both tags.
@@ -92,13 +100,27 @@ Log in as **john.doe@ndub.edu.bd** and click **My university**.
 
 1. As John, click the **bell**. There are notifications for new attendees, team activity and
    reminders for events in the next 24 hours. Click **Mark all read**.
-2. Log in as **richard.roe@du.ac.bd**, open **Guaranteed Scholarship Info Session**
-   (it asks for money by bKash). Click **Report** and give a reason.
+2. Richard (DU) has already reported **Guaranteed Scholarship Info Session** (it asks for money
+   by bKash). Log in as **alex.moe@ndub.edu.bd**, open it, click **Report** and give a reason.
    Exam days on the calendar side panel also have a small report button.
-3. Log in as **admin@campusjai.org**. The **Admin** page shows how many reports are open.
-   Reviewing them is left for a later version.
+3. Log in as **admin@campusjai.org**. The **Admin** page groups the reports by event: two
+   students, two reasons. Click **Hide event** and confirm.
+4. The event is gone from the calendar and its page. Log in as Alex: the bell says the report
+   was acted on. The decision is listed under **Recent decisions** on the admin page.
+   (An event reported by three different students shows an **Under review** badge until an
+   admin decides.)
 
-## 8. Tests (30 s)
+## 8. Questions to the organizers (1 min)
+
+1. Without logging in, open **Code Sprint: Winter Edition**: the **FAQ** shows "Do I need to bring
+   my own laptop?" with its answer, and nobody's name.
+2. Log in as **jane.roe@buet.ac.bd** (a student), open it and send a question in **Ask the
+   organizers**. Only Jane and the organizers can see it.
+3. Log in as **john.doe@ndub.edu.bd** (the creator). **Questions from students** shows Jane's
+   question and Sam's (name and university). Answer one, then click **Add to FAQ**: the name
+   disappears from the public FAQ. Jane gets a notification when her question is answered.
+
+## 9. Tests (30 s)
 
 In a terminal:
 
@@ -106,7 +128,7 @@ In a terminal:
 npm test
 ```
 
-32 test files, 146 tests, all passing. Every function was written test-first.
+50 test files, 415 tests, all passing, including route tests that call the real API.
 
 ---
 
@@ -117,4 +139,6 @@ npm test
 | Pages show an error or stay empty | The API is not running. Use `npm run dev`, not only `npm run client`. |
 | Demo data looks changed | `npm run db:reset` |
 | Map is grey | No internet (the map tiles come from OpenStreetMap). The rest works offline. |
-| Port already in use | Close the other terminal running the app. |
+| Port already in use | Close the other terminal running the app. A leftover server holding port 3000 can also show "database disk image is malformed" after `db:reset`: stop it and start again. |
+| Cannot find the verification link | It is printed in the terminal running `npm run dev` (there is no mail account). |
+| "SESSION_SECRET is missing" | Run `npm run env`, which adds a random secret to `.env`. |

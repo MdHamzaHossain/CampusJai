@@ -1,7 +1,7 @@
 // All database queries for the EventSubscription table.
 // A subscription means "this user is attending this event".
 const prisma = require("../db/prisma");
-const { eventSummary } = require("./eventQueries");
+const { eventSummary, visible } = require("./eventQueries");
 
 function key(userId, eventId) {
   return { userId_eventId: { userId: userId, eventId: eventId } };
@@ -22,7 +22,7 @@ async function deleteSubscription(userId, eventId) {
 // Subscription rows with the full event inside each row
 async function findSubscriptionsOfUser(userId) {
   return prisma.eventSubscription.findMany({
-    where: { userId: userId },
+    where: { userId: userId, event: visible },
     include: { event: { include: eventSummary } },
   });
 }

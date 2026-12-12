@@ -11,5 +11,9 @@ module.exports = {
   // All tests share one SQLite file, so run them one at a time
   maxWorkers: 1,
 
+  // A busy machine (dev server running, antivirus scanning) can slow the
+  // database setup in a hook past Jest's default of 5 seconds
+  testTimeout: 15000,
+
   testMatch: ["<rootDir>/tests/**/*.test.js"],
 };

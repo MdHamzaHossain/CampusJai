@@ -5,16 +5,17 @@ const createNotification = require("./createNotification");
 const { findUserById } = require("../queries/userQueries");
 const { findEventById } = require("../queries/eventQueries");
 const { findSubscription, insertSubscription } = require("../queries/subscriptionQueries");
+const AppError = require("../errors/AppError");
 
 async function subscribeToEvent(userId, eventId) {
   const user = await findUserById(Number(userId));
-  if (!user) throw new Error("User not found");
+  if (!user) throw new AppError(404, "User not found");
 
   const event = await findEventById(Number(eventId));
-  if (!event) throw new Error("Event not found");
+  if (!event) throw new AppError(404, "Event not found");
 
   const existing = await findSubscription(user.id, event.id);
-  if (existing) throw new Error("Already subscribed to this event");
+  if (existing) throw new AppError(400, "Already subscribed to this event");
 
   const subscription = await insertSubscription(user.id, event.id);
 

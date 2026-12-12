@@ -4,10 +4,11 @@
 const { findUserById } = require("../queries/userQueries");
 const { findEventsCreatedBy, findEventsOrganizedBy } = require("../queries/eventQueries");
 const getSubscribedEvents = require("./getSubscribedEvents");
+const AppError = require("../errors/AppError");
 
 async function getMyEvents(userId) {
   const user = await findUserById(Number(userId));
-  if (!user) throw new Error("User not found");
+  if (!user) throw new AppError(404, "User not found");
 
   const created = await findEventsCreatedBy(user.id);
   const added = await findEventsOrganizedBy(user.id);

@@ -1,6 +1,6 @@
 const { prisma, clearDatabase, makeStudent, sampleEvent, daysFromNow } = require("../helpers");
 const createEvent = require("../../src/functions/createEvent");
-const registerUser = require("../../src/functions/registerUser");
+const createAdmin = require("../../src/functions/createAdmin");
 
 describe("createEvent", () => {
   let john;
@@ -70,7 +70,7 @@ describe("createEvent", () => {
   test("rejects a team size below 2", async () => {
     await expect(
       createEvent(sampleEvent(john.id, { maxTeamSize: 1 }))
-    ).rejects.toThrow("Team size must be at least 2");
+    ).rejects.toThrow("Team size must be a whole number from 2 to 100");
   });
 
   test("rejects an empty title", async () => {
@@ -80,9 +80,8 @@ describe("createEvent", () => {
   });
 
   test("an admin cannot create events", async () => {
-    const admin = await registerUser({
+    const admin = await createAdmin({
       name: "Site Admin", email: "admin@campusjai.org", password: "password123",
-      studentId: "ADMIN", department: "ADMIN",
     });
 
     await expect(createEvent(sampleEvent(admin.id))).rejects.toThrow(

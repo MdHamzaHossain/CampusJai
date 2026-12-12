@@ -15,8 +15,8 @@ export default function Navbar({ theme, onToggleTheme }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate("/login");
   }
 
@@ -66,7 +66,7 @@ export default function Navbar({ theme, onToggleTheme }) {
               </span>
               <span className="who">
                 {user.name}
-                <small>{user.university ? `${user.university.shortName} · ${user.department}` : "Admin"}</small>
+                <small>{user.university ? `${user.university.shortName} · ${user.department}` : user.role === "admin" ? "Admin" : user.department}</small>
               </span>
               <button className="icon-btn" onClick={handleLogout} aria-label="Log out" style={{ width: 30, height: 30 }}>
                 <LuLogOut />

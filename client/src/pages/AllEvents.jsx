@@ -35,7 +35,7 @@ export default function AllEvents() {
   const { data: events, error } = useFetch(eventsPath);
 
   const examsPath = showExams
-    ? "/exams/calendar" + toQuery({ from: range.fromKey, to: range.toKey, universityIds: filters.universityIds })
+    ? "/exams/calendar" + toQuery({ from: range.fromKey, to: range.toKey, universityIds: filters.universityIds, cities: filters.cities })
     : null;
   const { data: exams } = useFetch(examsPath);
 

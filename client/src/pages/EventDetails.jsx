@@ -7,6 +7,7 @@ import {
   LuCheck, LuUserPlus, LuX, LuLogOut,
 } from "react-icons/lu";
 import ReportButton from "../components/ReportButton.jsx";
+import Questions from "../components/Questions.jsx";
 import { useFetch } from "../lib/useFetch.js";
 import { useAuth } from "../lib/auth.jsx";
 import { api } from "../lib/api.js";
@@ -60,6 +61,9 @@ export default function EventDetails() {
                 <div className="eyebrow" style={{ color }}>{event.university.name}</div>
                 <h1 style={{ margin: "6px 0 10px" }}>{event.title}</h1>
                 <div className="chip-list">
+                  {event.underReview && (
+                    <span className="tag review" title="Several students reported this event. An admin will check it.">Under review</span>
+                  )}
                   {event.tags.map((link) => (
                     <span key={link.tag.id} className="tag">{link.tag.name}</span>
                   ))}
@@ -106,6 +110,8 @@ export default function EventDetails() {
           {event.maxTeamSize && (
             <Teams event={event} teams={teams || []} me={me} user={user} run={run} />
           )}
+
+          <Questions eventId={event.id} user={user} />
         </div>
 
         <Organizers event={event} me={me} run={run} />

@@ -1,20 +1,20 @@
 // Every call to our Express API goes through this function.
-// It adds the logged-in user's id and turns server errors into normal JS errors.
-import { getSavedUser } from "./auth.jsx";
+// The login cookie is sent by the browser automatically (same site);
+// server errors are turned into normal JS errors.
+
+// Sent when the server answers 401: the session ended (expired or logged out)
+export const LOGGED_OUT_EVENT = "campusjai-logged-out";
 
 export async function api(path, { method = "GET", body } = {}) {
-  const user = getSavedUser();
-  const headers = { "Content-Type": "application/json" };
-  if (user) headers["x-user-id"] = String(user.id);
-
   const response = await fetch("/api" + path, {
     method: method,
-    headers: headers,
+    headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event(LOGGED_OUT_EVENT));
     throw new Error(data.error || "Something went wrong");
   }
   return data;

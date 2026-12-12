@@ -24,6 +24,18 @@ describe("getExamCalendar", () => {
     expect(calendar[dayKey(6)].length).toBe(2);
   });
 
+  test("cities: only exams of universities in that city", async () => {
+    const pat = await makeStudent({ name: "Pat Doe", email: "pat.doe@cuet.ac.bd" }, "cuet");
+    await saveExamDates(pat.id, { scope: "UNIVERSITY", type: "FINAL", dates: [dayKey(7)] });
+
+    const ctg = await getExamCalendar({ from: dayKey(0), to: dayKey(10), cities: ["chattogram"] });
+    const dhaka = await getExamCalendar({ from: dayKey(0), to: dayKey(10), cities: ["Dhaka"] });
+
+    expect(Object.keys(ctg)).toEqual([dayKey(7)]);
+    expect(dhaka[dayKey(7)]).toBeUndefined();
+    expect(dhaka[dayKey(5)].length).toBe(1);
+  });
+
   test("each entry has the university short name, type and department", async () => {
     const calendar = await getExamCalendar({ from: dayKey(0), to: dayKey(10) });
     const buetEntry = calendar[dayKey(6)].find((e) => e.shortName === "BUET");

@@ -14,6 +14,7 @@ export default function EventCard({ event, role }) {
     >
       {role && <span className="role">{role}</span>}
       <h3>{event.title}</h3>
+      {event.underReview && <span className="tag review" title="Several students reported this event. An admin will check it.">Under review</span>}
       <div className="meta">
         <span>
           <LuClock /> {formatEventDays(event)}, {dayjs(event.startDate).format("h:mm A")}

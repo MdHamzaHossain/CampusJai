@@ -6,8 +6,10 @@ const registerUser = require("../src/functions/registerUser");
 // Delete everything so each test starts with an empty database.
 // Children first, parents last.
 async function clearDatabase() {
+  await prisma.adminAction.deleteMany();
   await prisma.teamMember.deleteMany();
   await prisma.team.deleteMany();
+  await prisma.eventQuestion.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.report.deleteMany();
   await prisma.examDate.deleteMany();
@@ -43,12 +45,21 @@ const universities = {
     shortName: "NDUB",
     emailDomain: "ndub.edu.bd",
     address: "2 Arambagh, Motijheel, Dhaka",
+    city: "Dhaka",
   },
   buet: {
     name: "Bangladesh University of Engineering and Technology",
     shortName: "BUET",
     emailDomain: "buet.ac.bd",
     address: "Palashi, Dhaka",
+    city: "Dhaka",
+  },
+  cuet: {
+    name: "Chittagong University of Engineering and Technology",
+    shortName: "CUET",
+    emailDomain: "cuet.ac.bd",
+    address: "Pahartali, Raozan, Chattogram",
+    city: "Chattogram",
   },
 };
 

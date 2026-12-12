@@ -12,7 +12,7 @@ import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
 const EMPTY = { name: "", email: "", password: "", studentId: "", department: "", universityId: "" };
-const EMPTY_UNI = { name: "", shortName: "", address: "", latitude: null, longitude: null };
+const EMPTY_UNI = { name: "", shortName: "", address: "", city: "", latitude: null, longitude: null };
 
 export default function Register() {
   const { login } = useAuth();
@@ -83,7 +83,7 @@ export default function Register() {
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input id="password" type="password" value={form.password} onChange={set("password")} required />
+            <input id="password" type="password" value={form.password} onChange={set("password")} minLength={8} required />
           </div>
           <div className="row">
             <div className="field">
@@ -150,6 +150,10 @@ export default function Register() {
             <div className="field">
               <label htmlFor="uni-address">Address</label>
               <input id="uni-address" value={uniDraft.address} onChange={(e) => setUniDraft({ ...uniDraft, address: e.target.value })} placeholder="Filled in from the map, or type it" required />
+            </div>
+            <div className="field">
+              <label htmlFor="uni-city">City</label>
+              <input id="uni-city" value={uniDraft.city} onChange={(e) => setUniDraft({ ...uniDraft, city: e.target.value })} placeholder="Dhaka" maxLength={60} required />
             </div>
             <p className="hint">
               Students of this university will need emails ending in <b>{emailDomain || "your-university.ac.bd"}</b>.

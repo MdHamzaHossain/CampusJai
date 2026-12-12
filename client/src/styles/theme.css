@@ -309,6 +309,8 @@ a:hover {
   font-weight: 600;
 }
 
+.tag.review { background: var(--exam-soft); color: var(--exam); }
+
 .dot {
   display: inline-block;
   width: 9px;

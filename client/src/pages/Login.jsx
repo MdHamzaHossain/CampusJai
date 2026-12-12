@@ -1,13 +1,21 @@
 // Log in page
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthArt from "../components/AuthArt.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 
+// Where to go after logging in, from ?next=... (e.g. back to a verification link).
+// Only paths on this site: "//evil.com" or "https://..." would send people away.
+function safeNext(next) {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
+  return next;
+}
+
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +26,7 @@ export default function Login() {
     try {
       const user = await api("/login", { method: "POST", body: { email, password } });
       login(user);
-      navigate(user.role === "admin" ? "/admin" : "/");
+      navigate(safeNext(params.get("next")) || (user.role === "admin" ? "/admin" : "/"));
     } catch (err) {
       setError(err.message);
     }

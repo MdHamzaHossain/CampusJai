@@ -11,6 +11,7 @@ const isOrganizer = require("./isOrganizer");
 const { findEventById } = require("../queries/eventQueries");
 const { findAttendees } = require("../queries/subscriptionQueries");
 const { findTeamsOfEvent } = require("../queries/teamQueries");
+const AppError = require("../errors/AppError");
 
 // ["CSE", "EEE", "CSE"] -> [{ name: "CSE", count: 2 }, { name: "EEE", count: 1 }]
 function countBy(names) {
@@ -25,10 +26,10 @@ function countBy(names) {
 
 async function getEventAnalytics(eventId, requesterId) {
   const event = await findEventById(Number(eventId));
-  if (!event) throw new Error("Event not found");
+  if (!event) throw new AppError(404, "Event not found");
 
   if (!(await isOrganizer(event.id, requesterId))) {
-    throw new Error("Only organizers can see analytics");
+    throw new AppError(403, "Only organizers can see analytics");
   }
 
   const attendees = (await findAttendees(event.id)).map((row) => row.user);
